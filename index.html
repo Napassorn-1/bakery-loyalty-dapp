@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>Bakery POS Loyalty DApp</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Kanit", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #fff1e6, #ffe4ef);
+      color: #4b2e2e;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .hero {
+      background: white;
+      border-radius: 25px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(100, 60, 30, 0.15);
+      margin-bottom: 25px;
+    }
+
+    .emoji {
+      font-size: 70px;
+    }
+
+    h1 {
+      color: #8b4513;
+      margin-bottom: 5px;
+    }
+
+    h2, h3 {
+      color: #8b4513;
+    }
+
+    .subtitle {
+      color: #7a5c58;
+    }
+
+    .wallet-box {
+      background: #fff8f0;
+      border: 2px dashed #f2b880;
+      border-radius: 18px;
+      padding: 15px;
+      margin-top: 20px;
+      word-break: break-word;
+    }
+
+    .owner-ok {
+      color: #15803d;
+      font-weight: bold;
+    }
+
+    .owner-no {
+      color: #dc2626;
+      font-weight: bold;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 22px;
+      padding: 25px;
+      box-shadow: 0 8px 25px rgba(100, 60, 30, 0.12);
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 12px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 1px solid #d8a77a;
+      font-size: 15px;
+      background: #fffdfb;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      margin-top: 15px;
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(236, 72, 153, 0.25);
+    }
+
+    button:disabled {
+      background: #c7c7c7;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .result {
+      font-size: 36px;
+      font-weight: bold;
+      color: #ec4899;
+      margin-top: 15px;
+    }
+
+    .status {
+      margin-top: 25px;
+      background: #4b2e2e;
+      color: #fff7ed;
+      border-radius: 18px;
+      padding: 18px;
+      word-break: break-word;
+    }
+
+    .rule {
+      background: #fff8f0;
+      padding: 12px;
+      border-radius: 12px;
+      margin: 8px 0;
+    }
+
+    .receipt {
+      background: #fff8f0;
+      border-radius: 18px;
+      padding: 18px;
+      margin-top: 18px;
+      border: 1px solid #f2b880;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed #d8a77a;
+      padding: 8px 0;
+      gap: 10px;
+    }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+      font-weight: bold;
+      color: #ec4899;
+      font-size: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fff1e6;
+      color: #8b4513;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 25px;
+      color: #7a5c58;
+      font-size: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        margin: 10px auto;
+        padding: 12px;
+      }
+
+      .hero, .card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="hero">
+      <div class="emoji">🧁🥐🍞</div>
+      <h1>Bakery POS Loyalty DApp</h1>
+      <p class="subtitle">ระบบหน้าร้านสำหรับ Owner แจกแต้มสะสม BLP ให้ลูกค้า</p>
+
+      <button onclick="connectWallet()">🔗 Connect Owner Wallet</button>
+
+      <div class="wallet-box">
+        <p id="wallet">Wallet: Not connected</p>
+        <p id="network">Network: -</p>
+        <p id="ownerStatus">Owner Status: -</p>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <div class="card">
+        <h2>🧾 ข้อมูลการซื้อสินค้า</h2>
+
+        <label>Customer Wallet Address</label>
+        <input type="text" id="customerAddress" placeholder="0x...">
+
+        <label>ยอดซื้อสินค้า (บาท)</label>
+        <input type="number" id="purchaseAmount" placeholder="เช่น 250">
+
+        <label>ประเภทสินค้า</label>
+        <select id="productType">
+          <option value="Bread">Bread / ขนมปัง</option>
+          <option value="Croissant">Croissant / ครัวซองต์</option>
+          <option value="Cake">Cake / เค้ก</option>
+          <option value="Other">Other / อื่น ๆ</option>
+        </select>
+
+        <label>ประเภทลูกค้า</label>
+        <select id="customerType">
+          <option value="Normal">Normal Customer</option>
+          <option value="VIP">VIP Customer</option>
+        </select>
+
+        <button onclick="calculatePoints()">คำนวณแต้ม</button>
+      </div>
+
+      <div class="card">
+        <h2>🎁 แต้มที่ลูกค้าจะได้รับ</h2>
+
+        <p>จำนวน BLP ที่คำนวณได้</p>
+        <div class="result" id="calculatedPoints">0 BLP</div>
+        <div class="badge" id="customerBadge">Customer Type: -</div>
+
+        <button id="issueButton" onclick="issuePoints()">Issue Points to Customer</button>
+
+        <hr>
+
+        <h3>🔍 ตรวจสอบแต้มลูกค้า</h3>
+        <button onclick="checkCustomerPoints()">Check Customer Points</button>
+        <p id="customerBalance">Customer Points: -</p>
+      </div>
+
+      <div class="card full">
+        <h2>🧾 Receipt Summary</h2>
+
+        <div class="receipt">
+          <div class="receipt-row">
+            <span>Purchase Amount</span>
+            <span id="receiptPurchase">-</span>
+          </div>
+          <div class="receipt-row">
+            <span>Base Points</span>
+            <span id="receiptBase">-</span>
+          </div>
+          <div class="receipt-row">
+            <span>Product Bonus</span>
+            <span id="receiptProductBonus">-</span>
+          </div>
+          <div class="receipt-row">
+            <span>Weekend Bonus</span>
+            <span id="receiptWeekendBonus">-</span>
+          </div>
+          <div class="receipt-row">
+            <span>Customer Multiplier</span>
+            <span id="receiptMultiplier">-</span>
+          </div>
+          <div class="receipt-row">
+            <span>Total BLP</span>
+            <span id="receiptTotal">0 BLP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card full">
+        <h2>📌 เงื่อนไขทางธุรกิจ</h2>
+
+        <div class="rule">ซื้อครบ 10 บาท = ได้ 1 BLP</div>
+        <div class="rule">ยอดซื้อขั้นต่ำ 50 บาท จึงจะได้รับแต้ม</div>
+        <div class="rule">ลูกค้า VIP ได้แต้ม x2</div>
+        <div class="rule">วันเสาร์–อาทิตย์ ได้โบนัส +5 BLP</div>
+        <div class="rule">ซื้อ Cake ได้โบนัส +10 BLP</div>
+        <div class="rule">ซื้อ Croissant ได้โบนัส +5 BLP</div>
+      </div>
+
+    </div>
+
+    <div class="status" id="status">
+      Status: Ready
+    </div>
+
+    <div class="footer">
+      Bakery Loyalty Point DApp | Smart Contract + MetaMask + Sepolia Testnet
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+
+  <script>
+    // เปลี่ยนเป็น Contract Address ล่าสุดของ LoyaltyPoint
+    const contractAddress = "0x77257777a5f623A1903C4F21F89a3E53C4BBA307";
+
+    const contractABI = [
+      "function owner() public view returns (address)",
+      "function issuePoints(address customer, uint256 amount) public",
+      "function getMyPoints() public view returns (uint256)",
+      "function balanceOf(address account) public view returns (uint256)",
+      "function decimals() public view returns (uint8)"
+    ];
+
+    let provider;
+    let signer;
+    let contract;
+    let userAddress;
+    let calculatedPointValue = 0;
+
+    async function connectWallet() {
+      try {
+        if (!window.ethereum) {
+          alert("Please install MetaMask");
+          return;
+        }
+
+        provider = new ethers.BrowserProvider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+
+        signer = await provider.getSigner();
+        userAddress = await signer.getAddress();
+
+        contract = new ethers.Contract(contractAddress, contractABI, signer);
+
+        const network = await provider.getNetwork();
+        const ownerAddress = await contract.owner();
+
+        document.getElementById("wallet").innerText =
+          "Wallet: " + userAddress;
+
+        document.getElementById("network").innerText =
+          "Network Chain ID: " + network.chainId.toString();
+
+        if (userAddress.toLowerCase() === ownerAddress.toLowerCase()) {
+          document.getElementById("ownerStatus").innerHTML =
+            '<span class="owner-ok">Owner Status: You are the Owner ✅</span>';
+        } else {
+          document.getElementById("ownerStatus").innerHTML =
+            '<span class="owner-no">Owner Status: You are NOT the Owner ❌</span>';
+        }
+
+        document.getElementById("status").innerText =
+          "Status: Wallet connected successfully";
+
+      } catch (error) {
+        document.getElementById("status").innerText =
+          "Error: " + error.message;
+      }
+    }
+
+    function calculatePoints() {
+      const purchaseAmount = Number(document.getElementById("purchaseAmount").value);
+      const productType = document.getElementById("productType").value;
+      const customerType = document.getElementById("customerType").value;
+
+      if (!purchaseAmount || purchaseAmount <= 0) {
+        resetReceipt();
+        document.getElementById("status").innerText =
+          "Status: กรุณากรอกยอดซื้อสินค้า";
+        return;
+      }
+
+      if (purchaseAmount < 50) {
+        calculatedPointValue = 0;
+        document.getElementById("calculatedPoints").innerText = "0 BLP";
+        document.getElementById("status").innerText =
+          "Status: ยอดซื้อขั้นต่ำ 50 บาท จึงจะได้รับแต้ม";
+        updateReceipt(purchaseAmount, 0, 0, 0, "x1", 0);
+        return;
+      }
+
+      const basePoints = Math.floor(purchaseAmount / 10);
+      let productBonus = 0;
+
+      if (productType === "Cake") {
+        productBonus = 10;
+      } else if (productType === "Croissant") {
+        productBonus = 5;
+      }
+
+      const today = new Date().getDay();
+      const isWeekend = today === 0 || today === 6;
+      const weekendBonus = isWeekend ? 5 : 0;
+
+      let pointsBeforeMultiplier = basePoints + productBonus + weekendBonus;
+      let multiplierText = "x1";
+
+      if (customerType === "VIP") {
+        pointsBeforeMultiplier = pointsBeforeMultiplier * 2;
+        multiplierText = "x2";
+      }
+
+      calculatedPointValue = pointsBeforeMultiplier;
+
+      document.getElementById("calculatedPoints").innerText =
+        calculatedPointValue + " BLP";
+
+      document.getElementById("customerBadge").innerText =
+        "Customer Type: " + customerType;
+
+      updateReceipt(
+        purchaseAmount,
+        basePoints,
+        productBonus,
+        weekendBonus,
+        multiplierText,
+        calculatedPointValue
+      );
+
+      document.getElementById("status").innerText =
+        "Status: Points calculated successfully";
+    }
+
+    function updateReceipt(purchaseAmount, basePoints, productBonus, weekendBonus, multiplierText, totalPoints) {
+      document.getElementById("receiptPurchase").innerText =
+        purchaseAmount + " THB";
+
+      document.getElementById("receiptBase").innerText =
+        basePoints + " BLP";
+
+      document.getElementById("receiptProductBonus").innerText =
+        "+" + productBonus + " BLP";
+
+      document.getElementById("receiptWeekendBonus").innerText =
+        "+" + weekendBonus + " BLP";
+
+      document.getElementById("receiptMultiplier").innerText =
+        multiplierText;
+
+      document.getElementById("receiptTotal").innerText =
+        totalPoints + " BLP";
+    }
+
+    function resetReceipt() {
+      calculatedPointValue = 0;
+
+      document.getElementById("calculatedPoints").innerText = "0 BLP";
+      document.getElementById("customerBadge").innerText = "Customer Type: -";
+      document.getElementById("receiptPurchase").innerText = "-";
+      document.getElementById("receiptBase").innerText = "-";
+      document.getElementById("receiptProductBonus").innerText = "-";
+      document.getElementById("receiptWeekendBonus").innerText = "-";
+      document.getElementById("receiptMultiplier").innerText = "-";
+      document.getElementById("receiptTotal").innerText = "0 BLP";
+    }
+
+    async function issuePoints() {
+      const issueButton = document.getElementById("issueButton");
+
+      try {
+        if (!contract) {
+          alert("Please connect wallet first");
+          return;
+        }
+
+        const customer = document.getElementById("customerAddress").value.trim();
+
+        if (customer === "") {
+          alert("Please enter customer wallet address");
+          return;
+        }
+
+        if (!ethers.isAddress(customer)) {
+          alert("Invalid customer wallet address");
+          return;
+        }
+
+        if (calculatedPointValue <= 0) {
+          alert("Please calculate points first");
+          return;
+        }
+
+        const ownerAddress = await contract.owner();
+
+        if (userAddress.toLowerCase() !== ownerAddress.toLowerCase()) {
+          alert("Only owner can issue points");
+          return;
+        }
+
+        issueButton.disabled = true;
+        issueButton.innerText = "Issuing Points...";
+
+        const tx = await contract.issuePoints(customer, calculatedPointValue);
+
+        document.getElementById("status").innerText =
+          "Status: Issuing " + calculatedPointValue + " BLP... Tx Hash: " + tx.hash;
+
+        await tx.wait();
+
+        document.getElementById("status").innerText =
+          "Status: Successfully issued " + calculatedPointValue + " BLP to customer";
+
+        document.getElementById("purchaseAmount").value = "";
+        resetReceipt();
+
+      } catch (error) {
+        document.getElementById("status").innerText =
+          "Error: " + error.message;
+      } finally {
+        issueButton.disabled = false;
+        issueButton.innerText = "Issue Points to Customer";
+      }
+    }
+
+    async function checkCustomerPoints() {
+      try {
+        if (!contract) {
+          alert("Please connect wallet first");
+          return;
+        }
+
+        const customer = document.getElementById("customerAddress").value.trim();
+
+        if (customer === "") {
+          alert("Please enter customer wallet address");
+          return;
+        }
+
+        if (!ethers.isAddress(customer)) {
+          alert("Invalid customer wallet address");
+          return;
+        }
+
+        const decimals = await contract.decimals();
+        const balance = await contract.balanceOf(customer);
+
+        document.getElementById("customerBalance").innerText =
+          "Customer Points: " + ethers.formatUnits(balance, decimals) + " BLP";
+
+        document.getElementById("status").innerText =
+          "Status: Customer balance checked";
+
+      } catch (error) {
+        document.getElementById("status").innerText =
+          "Error: " + error.message;
+      }
+    }
+  </script>
+</body>
+</html>
